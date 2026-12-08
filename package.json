@@ -1,0 +1,13 @@
+{
+  "name": "solarview",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "desktop:assets": "node tools/stage-desktop.mjs",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

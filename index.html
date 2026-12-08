@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e17">
+  <meta name="description" content="Explore all eight planets, follow their orbits, and compare them side by side.">
+  <title>SolarView — Solar System Explorer</title>
+  <link rel="icon" href="assets/sun.webp" type="image/webp">
+  <link rel="stylesheet" href="styles.css">
+  <script src="ephemeris.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5.2" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="2.35" fill="currentColor" stroke="none"/><circle cx="19.2" cy="5.5" r="2.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-compare" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M12 5v14"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2m0 3.2h.01"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="2.6"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="icon-focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="icon-label" viewBox="0 0 24 24"><path d="M4 6h16M12 6v12m-3 0h6M4 9V6m16 3V6"/></symbol>
+    <symbol id="icon-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="icon-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-swap" viewBox="0 0 24 24"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8m6 0v6H5V7h6"/></symbol>
+    <symbol id="icon-ruler" viewBox="0 0 24 24"><path d="m4 15 11-11 5 5L9 20zM10 9l2 2m1-5 2 2m-8 4 2 2"/></symbol>
+    <symbol id="icon-distance" viewBox="0 0 24 24"><path d="M5 12h14m-11-3-3 3 3 3m8-6 3 3-3 3M3 7v10M21 7v10"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10z"/></symbol>
+    <symbol id="icon-temperature" viewBox="0 0 24 24"><path d="M9 14.5V6a3 3 0 1 1 6 0v8.5a5 5 0 1 1-6 0zM12 11v6"/><circle cx="12" cy="17" r="1.2"/></symbol>
+    <symbol id="icon-gravity" viewBox="0 0 24 24"><path d="M12 3v13m-4-4 4 4 4-4M5 20h14"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#explore">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-orbit"/></svg></span>
+        <span>Solar<span class="brand-accent">View</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="#explore" id="exploreLink" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-orbit"/></svg>Explore</a>
+        <a href="#compare" id="compareLink"><svg class="icon" aria-hidden="true"><use href="#icon-compare"/></svg>Compare</a>
+      </nav>
+      <button class="button guide-button" id="openGuide" type="button" aria-label="Explorer guide"><svg class="icon" aria-hidden="true"><use href="#icon-help"/></svg><span>Guide</span></button>
+    </div>
+  </header>
+
+  <main class="shell site-main" id="main" tabindex="-1">
+    <section id="explorePage" aria-labelledby="exploreTitle">
+      <div class="page-intro">
+        <h1 id="exploreTitle" tabindex="-1">Explore the Solar System</h1>
+        <p>Follow the planets in orbit and get to know each of our neighboring worlds.</p>
+      </div>
+
+      <div class="explorer-layout">
+        <section class="map-card" aria-labelledby="mapTitle">
+          <div class="map-header">
+            <h2 id="mapTitle"><svg class="icon" aria-hidden="true"><use href="#icon-orbit"/></svg>Orbital view</h2>
+            <div class="segmented" aria-label="Orbit distance scale" role="group">
+              <button id="diagramScale" type="button" aria-pressed="true">Diagram</button>
+              <button id="distanceScale" type="button" aria-pressed="false">To scale</button>
+            </div>
+          </div>
+          <div class="map-stage" id="mapStage">
+            <svg id="space" xmlns="http://www.w3.org/2000/svg" role="group" tabindex="0" aria-label="Interactive solar system map" aria-describedby="mapKeyboard">
+              <g id="mapOrbits" aria-hidden="true"></g>
+              <g id="mapSun" class="planet-marker" role="button" tabindex="0" aria-label="Sun, star" aria-pressed="false" aria-controls="infoPanel"></g>
+              <g id="mapPlanets"></g>
+            </svg>
+            <span class="sr-only" id="mapKeyboard">Use the arrow keys to pan, plus or minus to zoom, and R to reset the view.</span>
+            <div class="map-tools" role="group" aria-label="Map navigation">
+              <button class="icon-button" id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+              <button class="icon-button" id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+              <button class="icon-button" id="resetView" type="button" aria-label="Reset view" title="Reset view (R)"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg></button>
+            </div>
+            <div class="map-caption">
+              <span id="scaleNote">Sizes and distances are exaggerated</span>
+              <output id="zoomVal" aria-label="Zoom level">1×</output>
+            </div>
+          </div>
+          <div class="playback">
+            <div class="playback-start">
+              <button class="button playback-button" id="playPause" type="button" aria-keyshortcuts="Space">
+                <svg class="icon" aria-hidden="true"><use href="#icon-pause"/></svg><span>Pause</span>
+              </button>
+              <div class="speed-control" id="simSpeedControl">
+                <label for="speed">Speed</label>
+                <input id="speed" type="range" min="0" max="10" step="1" value="4" aria-valuetext="1 times">
+                <output id="speedVal" for="speed">1×</output>
+              </div>
+              <button class="button live-button" id="toggleLive" type="button" aria-pressed="false" title="Use real-time planetary positions and speeds" hidden><span class="live-dot" aria-hidden="true"></span>Live</button>
+              <time class="live-time" id="liveTime" aria-label="Time used for live estimates" hidden></time>
+            </div>
+            <div class="display-controls" role="group" aria-label="Map display options">
+              <button class="button display-button" id="toggleLabels" type="button" aria-label="Planet labels" aria-pressed="true" title="Planet labels"><svg class="icon" aria-hidden="true"><use href="#icon-label"/></svg><span>Labels</span></button>
+              <button class="button display-button" id="toggleSun" type="button" aria-label="Sun" aria-pressed="true" title="Show or hide the Sun"><svg class="icon" aria-hidden="true"><use href="#icon-sun"/></svg><span>Sun</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="planet-library" aria-labelledby="planetLibraryTitle">
+          <div class="library-heading">
+            <h2 id="planetLibraryTitle">The Sun and planets</h2>
+            <span>In order from the Sun</span>
+          </div>
+          <div class="planet-list" id="planetList" role="group" aria-label="Select the Sun or a planet"></div>
+        </section>
+
+        <aside class="profile-card" id="infoPanel" aria-labelledby="infoTitle">
+          <div class="profile-hero" id="profileHero">
+            <img class="profile-image" id="profileImage" src="assets/earth.webp" alt="" width="384" height="384">
+            <div class="profile-top">
+              <span id="profileLabel">Planet profile</span>
+              <div class="profile-nav" role="group" aria-label="Browse profiles">
+                <button class="icon-button" id="previousPlanet" type="button" aria-label="Previous profile" title="Previous profile"><svg class="icon" aria-hidden="true"><use href="#icon-left"/></svg></button>
+                <button class="icon-button" id="nextPlanet" type="button" aria-label="Next profile" title="Next profile"><svg class="icon" aria-hidden="true"><use href="#icon-right"/></svg></button>
+              </div>
+            </div>
+            <div class="profile-heading">
+              <p class="planet-type" id="planetType">Terrestrial planet</p>
+              <h2 id="infoTitle">Earth</h2>
+              <p class="planet-order" id="planetOrder">3rd planet from the Sun</p>
+            </div>
+          </div>
+          <div class="profile-body">
+            <p id="planetDescription" class="planet-description"></p>
+            <dl id="facts" class="facts"></dl>
+            <div class="profile-actions">
+              <button class="button focus-button" type="button" id="focusPlanet" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-focus"/></svg><span>Focus planet</span></button>
+              <button class="button compare-button" type="button" id="comparePlanet"><svg class="icon" aria-hidden="true"><use href="#icon-compare"/></svg>Compare</button>
+            </div>
+          </div>
+        </aside>
+
+        <details class="live-data" id="liveData" hidden>
+          <summary>Live positions and speeds</summary>
+          <p>Positions are measured from the Sun. Negative spin rates indicate retrograde rotation.</p>
+          <table aria-label="Live positions and speeds">
+            <thead><tr><th scope="col">Body</th><th scope="col">Distance</th><th scope="col">Longitude</th><th scope="col">Orbit speed</th><th scope="col">Spin rate</th><th scope="col">Spin angle</th></tr></thead>
+            <tbody id="liveRows"></tbody>
+          </table>
+        </details>
+      </div>
+      <div id="selectionStatus" class="sr-only" role="status"></div>
+      <noscript><p>Turn on JavaScript to use the orbit simulation and compare planets.</p></noscript>
+    </section>
+
+    <section id="comparePage" aria-labelledby="compareTitle" hidden>
+      <div class="page-intro">
+        <h1 id="compareTitle" tabindex="-1">Compare planets</h1>
+        <p>Choose two worlds to compare their size, orbits, and other characteristics.</p>
+      </div>
+      <div class="compare-pickers">
+        <div class="picker-card" id="pickerA">
+          <label for="planetA">First planet</label>
+          <div class="select-wrap">
+            <select id="planetA"></select>
+            <svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg>
+          </div>
+          <p id="typeA"></p>
+          <img id="imageA" alt="" width="384" height="384">
+        </div>
+        <button class="icon-button swap-button" id="swapPlanets" type="button" aria-label="Swap planets" title="Swap planets"><svg class="icon" aria-hidden="true"><use href="#icon-swap"/></svg></button>
+        <div class="picker-card" id="pickerB">
+          <label for="planetB">Second planet</label>
+          <div class="select-wrap">
+            <select id="planetB"></select>
+            <svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg>
+          </div>
+          <p id="typeB"></p>
+          <img id="imageB" alt="" width="384" height="384">
+        </div>
+      </div>
+      <div class="comparison-grid">
+        <section class="comparison-card" aria-labelledby="diameterTitle">
+          <header>
+            <h2 id="diameterTitle">Relative size</h2>
+            <p>Planet diameters shown at the same scale.</p>
+          </header>
+          <div id="compareCharts" class="diameter-chart"></div>
+          <p id="diameterSummary" class="chart-summary" role="status"></p>
+        </section>
+        <section class="comparison-card comparison-data" aria-labelledby="dataTitle">
+          <header><h2 id="dataTitle">Planetary data</h2></header>
+          <table id="compareTable" aria-labelledby="dataTitle"></table>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer shell">
+    <span>SolarView</span>
+    <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html" target="_blank" rel="noopener">NASA planetary data<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+  </footer>
+
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <form method="dialog" class="dialog-header">
+      <h2 id="guideTitle">Explorer guide</h2>
+      <button class="icon-button" type="submit" aria-label="Close guide"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </form>
+    <dl class="guide-list">
+      <div><dt>Explore the Sun and planets</dt><dd>Select a body in the map or list to see its profile. Choose <strong>Focus planet</strong> to follow a planet around its orbit, or <strong>Focus Sun</strong> to center on the Sun.</dd></div>
+      <div><dt>Move around the map</dt><dd>Drag to pan. Scroll, pinch, or use the zoom buttons to get closer. When the map has keyboard focus, use <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> to pan and <kbd>+</kbd> or <kbd>−</kbd> to zoom.</dd></div>
+      <div><dt>Control time</dt><dd>Press <kbd>Space</kbd> to play or pause and <kbd>R</kbd> to reset the camera. At 1× playback, one second represents three Earth days.</dd></div>
+      <div><dt>Understand scale</dt><dd>Diagram mode spaces the orbits apart. To scale uses proportional distances with enlarged markers. One astronomical unit (AU) is about the average Earth–Sun distance.</dd></div>
+      <div><dt>Follow the solar system in real time</dt><dd>Choose <strong>To scale</strong> and then <strong>Live</strong>. SolarView estimates positions and speeds from your device clock and NASA JPL models. Motion is subtle at real-time speed. The green ticks show modeled spin angles. Gas giants and the Sun can rotate at different rates depending on latitude.</dd></div>
+      <div><dt>Sources</dt><dd><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html" target="_blank" rel="noopener">NASA Planetary Fact Sheet</a>, <a href="https://science.nasa.gov/sun/facts/" target="_blank" rel="noopener">NASA Sun Facts</a>, <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">NASA JPL planet positions</a>, and <a href="https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc" target="_blank" rel="noopener">NASA JPL rotation constants</a>. Artwork adapted from <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</dd></div>
+    </dl>
+  </dialog>
+</body>
+</html>
